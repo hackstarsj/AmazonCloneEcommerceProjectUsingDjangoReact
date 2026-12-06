@@ -9,11 +9,10 @@ class PermissionMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        response = self.get_response(request)
         
         current_url = request.path
         if current_url in urlToSkip():
-            return response
+            return self.get_response(request)
         
         jwt_auth=JWTAuthentication()
         try:
@@ -25,7 +24,7 @@ class PermissionMiddleware:
         
         # Skip Permission Logic for Super Admin and Top Domain Level User
         if user.role=='Super Admin' or user.domain_user_id.id==user.id:
-            return response
+            return self.get_response(request)
 
         module=find_matching_module(current_url)
         
@@ -38,7 +37,7 @@ class PermissionMiddleware:
             return JsonResponse({'message':'Permission Denied'},status=403)
         
 
-        return response
+        return self.get_response(request)
     
 
 def urlToSkip():

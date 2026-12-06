@@ -28,8 +28,6 @@ class SignupAPIView(APIView):
             return renderResponse(data='Please provide both username and password and Email',message='Please provide both username and password and Email',status=status.HTTP_400_BAD_REQUEST)
         
         user=Users.objects.create_user(username=username,email=email,password=password,profile_pic=profile_pic)
-        if request.data.get('domain_user_id'):
-            user.domain_user_id=Users.objects.get(id=request.data.get('domain_user_id'))
         user.save()
         
         refresh = RefreshToken.for_user(user)
